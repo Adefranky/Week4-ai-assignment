@@ -1,0 +1,38 @@
+
+
+# Step 1: Import Libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, f1_score, classification_report
+from sklearn.preprocessing import LabelEncoder
+
+# Step 2: Load Dataset
+# Download from: https://www.kaggle.com/uciml/breast-cancer-wisconsin-data
+data = pd.read_csv("breast_cancer_data.csv")
+
+# Step 3: Data Preprocessing
+data = data.drop(columns=['id', 'Unnamed: 32'], errors='ignore')
+label_encoder = LabelEncoder()
+data['diagnosis'] = label_encoder.fit_transform(data['diagnosis'])  # M=1, B=0
+
+# Step 4: Define Features and Target
+X = data.drop('diagnosis', axis=1)
+y = data['diagnosis']
+
+# Step 5: Train-Test Split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Step 6: Train Model
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+
+# Step 7: Predictions
+y_pred = model.predict(X_test)
+
+# Step 8: Evaluation
+accuracy = accuracy_score(y_test, y_pred)
+f1 = f1_score(y_test, y_pred)
+print("Accuracy:", accuracy)
+print("F1 Score:", f1)
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
